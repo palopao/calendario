@@ -17,6 +17,10 @@ count = st_autorefresh(interval=3000, limit=None, key="fresher")
 st.title("📅 Calendário de Disponibilidade Inteligente")
 
 st.markdown(
+    "Se o calendário parecer desformatado, peço que experimente aumentar a largura da janela, ou apenas virar o telemóvel na horizontal."
+)
+
+st.markdown(
     """
     <style>
     div.stButton > button {
@@ -219,9 +223,5 @@ for semana in cal:
                     )
                     guardar_dados_no_csv(st.session_state.dados_df)
                     st.rerun()
-
-st.divider()
-
-st.markdown("Se o calendário parecer desformatado, peço que experimente aumentar a largura da janela, ou apenas virar o telemóvel na horizontal.")
 
 st.markdown("</div></div>", unsafe_allow_html=True)
