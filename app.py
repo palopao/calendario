@@ -224,4 +224,68 @@ for semana in cal:
                     guardar_dados_no_csv(st.session_state.dados_df)
                     st.rerun()
 
+with st.expander("Memória permanente"):
+    st.markdown("### 📥 Descarregar Backup")
+    st.markdown("Guarda o estado atual do calendário para o teu computador.")
+
+    # Converter o DataFrame atual para CSV
+    csv_data = st.session_state.dados_df.to_csv(index=False).encode("utf-8")
+
+    st.download_button(
+        label="Descarregar dados atuais (CSV)",
+        data=csv_data,
+        file_name="disponibilidade_backup.csv",
+        mime="text/csv",
+        use_container_width=True,
+    )
+
+    st.divider()
+
+    st.markdown("### 📤 Carregar Backup(s)")
+    st.markdown(
+        "Faz upload de um ou mais ficheiros CSV. Os dados serão acrescentados aos já existentes (sem criar duplicados)."
+    )
+
+    # A adição do accept_multiple_files=True transforma o input numa lista
+    ficheiros_upload = st.file_uploader(
+        "Escolhe um ou mais ficheiros CSV", type=["csv"], accept_multiple_files=True
+    )
+
+    # Se a lista de ficheiros não estiver vazia
+    if ficheiros_upload:
+        if st.button("Juntar ficheiro(s) aos dados atuais", use_container_width=True):
+            try:
+                # Criamos uma lista de DataFrames, começando com os dados que já temos em memória
+                dfs_para_juntar = [st.session_state.dados_df]
+
+                # Vamos ler cada ficheiro que o utilizador fez upload
+                for ficheiro in ficheiros_upload:
+                    df_novo = pd.read_csv(ficheiro)
+
+                    # Verificamos se cada ficheiro individual tem as colunas corretas
+                    if "data" in df_novo.columns and "utilizador" in df_novo.columns:
+                        dfs_para_juntar.append(df_novo)
+                    else:
+                        st.warning(
+                            f"⚠️ O ficheiro '{ficheiro.name}' foi ignorado porque não tem a estrutura correta ('data' e 'utilizador')."
+                        )
+
+                # Juntar todos os DataFrames da lista num só
+                df_combinado = pd.concat(dfs_para_juntar, ignore_index=True)
+
+                # Remover possíveis duplicados (mesma pessoa, mesmo dia)
+                df_combinado = df_combinado.drop_duplicates()
+
+                # Guardar os dados consolidados
+                st.session_state.dados_df = df_combinado
+                guardar_dados_no_csv(df_combinado)
+
+                st.success(
+                    f"✅ {len(ficheiros_upload)} ficheiro(s) processado(s) e fundido(s) com sucesso!"
+                )
+                st.rerun()
+
+            except Exception as e:
+                st.error(f"❌ Ocorreu um erro ao processar os ficheiros: {e}")
+
 st.markdown("</div></div>", unsafe_allow_html=True)
